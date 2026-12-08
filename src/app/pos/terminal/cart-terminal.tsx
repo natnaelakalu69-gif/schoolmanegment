@@ -30,8 +30,18 @@ export type TerminalCustomer = {
 };
 
 type CartItem = { productId: number; quantity: number };
+type HeldOrder = {
+  id: string;
+  label: string;
+  createdAt: string;
+  items: CartItem[];
+  customerId: string;
+  discountInput: string;
+  method: PaymentMethod;
+};
 
 const QUICK_TENDER_CENTS = [500, 1000, 2000, 5000];
+const HELD_ORDERS_KEY = "pos-held-orders";
 
 export function CartTerminal({
   products,
@@ -53,6 +63,24 @@ export function CartTerminal({
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [tenderedInput, setTenderedInput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [heldOrders, setHeldOrders] = useState<HeldOrder[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = localStorage.getItem(HELD_ORDERS_KEY);
+      return raw ? (JSON.parse(raw) as HeldOrder[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  function persistHeldOrders(next: HeldOrder[]) {
+    setHeldOrders(next);
+    try {
+      localStorage.setItem(HELD_ORDERS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const productById = useMemo(() => new Map<number, TerminalProduct>(products.map((p) => [p.id, p])), [products]);
 
@@ -129,6 +157,46 @@ export function CartTerminal({
     setDiscountInput("");
     setTenderedInput("");
     setError(null);
+  }
+
+  function holdOrder() {
+    if (lines.length === 0) {
+      setError("Add items to the cart before holding an order.");
+      return;
+    }
+    const customer = customers.find((c) => String(c.id) === customerId);
+    const labelParts = [customer?.name ?? "Walk-in", `${itemCount} item${itemCount === 1 ? "" : "s"}`, formatMoney(totals.totalCents)];
+    const order: HeldOrder = {
+      id: `${new Date().getTime()}-${Math.random().toString(36).slice(2, 8)}`,
+      label: labelParts.join(" · "),
+      createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      items: cart,
+      customerId,
+      discountInput,
+      method,
+    };
+    persistHeldOrders([order, ...heldOrders]);
+    clearSale();
+  }
+
+  function recallOrder(id: string) {
+    const order = heldOrders.find((o) => o.id === id);
+    if (!order) return;
+    if (cart.length > 0) {
+      setError("Clear or hold the current cart before recalling a held order.");
+      return;
+    }
+    setCart(order.items);
+    setCustomerId(order.customerId);
+    setDiscountInput(order.discountInput);
+    setMethod(order.method);
+    setTenderedInput("");
+    setError(null);
+    persistHeldOrders(heldOrders.filter((o) => o.id !== id));
+  }
+
+  function deleteHeldOrder(id: string) {
+    persistHeldOrders(heldOrders.filter((o) => o.id !== id));
   }
 
   function handleSearchKey(event: KeyboardEvent<HTMLInputElement>) {
@@ -252,6 +320,11 @@ export function CartTerminal({
               <span className="text-xs text-slate-500">
                 {itemCount} item{itemCount === 1 ? "" : "s"}
               </span>
+              {cart.length > 0 && (
+                <button type="button" onClick={holdOrder} className="text-xs font-medium text-amber-700 hover:underline">
+                  Hold order
+                </button>
+              )}
               {(cart.length > 0 || discountInput || tenderedInput || customerId) && (
                 <button type="button" onClick={clearSale} className="text-xs font-medium text-rose-600 hover:underline">
                   Clear
@@ -426,6 +499,33 @@ export function CartTerminal({
             {isPending ? "Processing sale…" : `Charge ${formatMoney(totals.totalCents)}`}
           </button>
         </div>
+
+        {heldOrders.length > 0 && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 shadow-sm">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-amber-900">Held orders</h3>
+              <span className="text-xs text-amber-700">{heldOrders.length}</span>
+            </div>
+            <ul className="space-y-2">
+              {heldOrders.map((order) => (
+                <li key={order.id} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 border border-amber-100">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-900">{order.label}</p>
+                    <p className="text-xs text-slate-500">Held at {order.createdAt}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button type="button" onClick={() => recallOrder(order.id)} className="text-xs font-medium text-emerald-700 hover:underline">
+                      Recall
+                    </button>
+                    <button type="button" onClick={() => deleteHeldOrder(order.id)} className="text-xs font-medium text-rose-600 hover:underline">
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </aside>
     </div>
   );
