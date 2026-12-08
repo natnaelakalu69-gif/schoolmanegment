@@ -53,23 +53,23 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
-        <article className="receipt mx-auto w-full max-w-[302px] rounded-2xl border border-slate-200 bg-white p-6 font-mono text-sm text-slate-800 shadow-sm">
-          <header className="text-center">
-            <p className="text-lg font-bold tracking-wide">CAMPUS STORE</p>
-            <p className="text-xs">Point of Sale Receipt</p>
-            <p className="mt-2 text-xs">{formatDateTime(sale.createdAt)}</p>
-            <p className="text-xs">Receipt #{sale.receiptNumber}</p>
-            {sale.customer && <p className="text-xs">Customer: {sale.customer.name}</p>}
+        <article className="receipt mx-auto w-full max-w-[302px] rounded-2xl border border-black bg-white p-6 font-mono text-sm font-bold text-black shadow-sm">
+          <header className="text-center text-black">
+            <p className="text-lg font-extrabold tracking-wide">CAMPUS STORE</p>
+            <p className="text-xs font-bold">Point of Sale Receipt</p>
+            <p className="mt-2 text-xs font-bold">{formatDateTime(sale.createdAt)}</p>
+            <p className="text-xs font-bold">Receipt #{sale.receiptNumber}</p>
+            {sale.customer && <p className="text-xs font-bold">Customer: {sale.customer.name}</p>}
           </header>
 
-          <div className="my-4 border-t border-dashed border-slate-400" />
+          <div className="my-4 border-t border-dashed border-black" />
 
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left">
-                <th className="pb-1 font-semibold">Item</th>
-                <th className="pb-1 text-right font-semibold">Qty</th>
-                <th className="pb-1 text-right font-semibold">Amount</th>
+                <th className="pb-1 font-bold">Item</th>
+                <th className="pb-1 text-right font-bold">Qty</th>
+                <th className="pb-1 text-right font-bold">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -77,8 +77,8 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
                 <tr key={item.id} className="align-top">
                   <td className="py-1 pr-2">
                     {item.productName}
-                    {!item.taxable && <span className="text-slate-500"> (non-tax)</span>}
-                    <div className="text-[11px] text-slate-500">
+                    {!item.taxable && <span className="text-black"> (non-tax)</span>}
+                    <div className="text-[11px] text-black">
                       {item.quantity} × {formatMoney(item.unitPriceCents)}
                     </div>
                   </td>
@@ -89,7 +89,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
             </tbody>
           </table>
 
-          <div className="my-4 border-t border-dashed border-slate-400" />
+          <div className="my-4 border-t border-dashed border-black" />
 
           <dl className="space-y-1 text-xs">
             <div className="flex justify-between">
@@ -106,7 +106,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
               <dt>Tax ({Math.round(TAX_RATE * 100)}%)</dt>
               <dd>{formatMoney(sale.taxCents)}</dd>
             </div>
-            <div className="flex justify-between border-t border-slate-300 pt-2 text-base font-bold">
+            <div className="flex justify-between border-t border-black pt-2 text-base font-bold">
               <dt>TOTAL</dt>
               <dd>{formatMoney(sale.totalCents)}</dd>
             </div>
@@ -127,7 +127,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
             </div>
           </div>
 
-          <div className="my-4 border-t border-dashed border-slate-400" />
+          <div className="my-4 border-t border-dashed border-black" />
           <p className="text-center text-xs">
             {isRefunded ? "*** REFUNDED ***" : "Thank you for shopping with us!"}
           </p>
@@ -138,34 +138,34 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
           <Card title="Sale summary" description="Internal details for this transaction">
             <dl className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">Items sold</dt>
-                <dd className="mt-1 font-semibold text-slate-900">
+                <dt className="text-xs uppercase tracking-wide text-black">Items sold</dt>
+                <dd className="mt-1 font-bold text-slate-900">
                   {sale.items.reduce((sum, item) => sum + item.quantity, 0)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">Total</dt>
-                <dd className="mt-1 font-semibold text-slate-900">{formatMoney(sale.totalCents)}</dd>
+                <dt className="text-xs uppercase tracking-wide text-black">Total</dt>
+                <dd className="mt-1 font-bold text-slate-900">{formatMoney(sale.totalCents)}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">Customer</dt>
+                <dt className="text-xs uppercase tracking-wide text-black">Customer</dt>
                 <dd className="mt-1">
                   {sale.customer ? (
                     <span className="text-slate-900">{sale.customer.name}</span>
                   ) : (
-                    <span className="text-slate-400">Walk-in</span>
+                    <span className="text-black">Walk-in</span>
                   )}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">Status</dt>
+                <dt className="text-xs uppercase tracking-wide text-black">Status</dt>
                 <dd className="mt-1">
                   <Badge tone={isRefunded ? "red" : "green"}>{sale.status}</Badge>
                 </dd>
               </div>
             </dl>
             {sale.customer && (
-              <p className="mt-4 text-xs text-slate-500">
+              <p className="mt-4 text-xs text-black">
                 <Link href="/pos/customers" className="text-emerald-700 hover:underline">
                   Manage customers
                 </Link>
