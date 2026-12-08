@@ -2,12 +2,18 @@
 
 /* Receipt printing: show only the receipt, hide app chrome. */
 @media print {
+  @page {
+    size: 80mm auto;
+    margin: 2mm;
+  }
+
   .no-print {
     display: none !important;
   }
 
   body {
     background: #fff !important;
+    margin: 0 !important;
   }
 
   body * {
@@ -23,8 +29,14 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
+    width: 76mm !important;
+    max-width: 76mm !important;
+    padding: 2mm !important;
+    margin: 0 !important;
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
   }
 }

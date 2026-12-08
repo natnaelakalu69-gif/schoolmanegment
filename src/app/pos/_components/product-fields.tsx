@@ -1,4 +1,4 @@
-import { Field, inputClass } from "@/components/ui";
+﻿import { Field, inputClass } from "@/components/ui";
 import { centsToInput } from "@/lib/format";
 
 export type ProductFieldDefaults = {
