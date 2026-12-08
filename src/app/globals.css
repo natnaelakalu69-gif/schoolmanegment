@@ -3,7 +3,7 @@
 /* Receipt printing: show only the receipt, hide app chrome. */
 @media print {
   @page {
-    size: 58mm auto;
+    size: 80mm 50mm;
     margin: 1mm;
   }
 
@@ -33,7 +33,7 @@
     top: 0;
     left: 0;
     width: 100% !important;
-    max-width: 56mm !important;
+    max-width: 78mm !important;
     padding: 1mm !important;
     margin: 0 !important;
     box-shadow: none !important;
@@ -43,5 +43,6 @@
     line-height: 1.3 !important;
     break-after: page;
     page-break-after: always;
+    overflow: hidden !important;
   }
 }
