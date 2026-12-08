@@ -12,10 +12,15 @@ import { PAYMENT_METHODS, TAX_RATE } from "@/lib/pos-calc";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ print?: string; method?: string }>;
+};
 
-export default async function ReceiptPage({ params }: Props) {
+export default async function ReceiptPage({ params, searchParams }: Props) {
   const { id: rawId } = await params;
+  const sp = await searchParams;
+  const autoPrint = sp.print === "1";
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) notFound();
 
@@ -39,7 +44,7 @@ export default async function ReceiptPage({ params }: Props) {
         actions={
           <>
             <Badge tone={isRefunded ? "red" : "green"}>{sale.status}</Badge>
-            <PrintButton />
+            <PrintButton autoPrint={autoPrint} />
             <LinkButton href="/pos/sales" tone="neutral">
               ← All sales
             </LinkButton>

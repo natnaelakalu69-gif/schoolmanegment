@@ -159,7 +159,7 @@ export function CartTerminal({
       });
       if (result.ok && result.data) {
         clearSale();
-        router.push(`/pos/sales/${result.data.saleId}`);
+        router.push(`/pos/sales/${result.data.saleId}?print=1&method=${encodeURIComponent(method)}`);
       } else {
         setError(result.message);
       }
