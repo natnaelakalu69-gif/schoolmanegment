@@ -1,6 +1,6 @@
-export const CURRENCY = "USD";
+export const CURRENCY = "ETB";
 
-const moneyFormatter = new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY });
+const moneyFormatter = new Intl.NumberFormat("en-ET", { style: "currency", currency: CURRENCY });
 
 /** Formats integer cents as a currency string, e.g. 1250 -> "$12.50". */
 export function formatMoney(cents: number | null | undefined): string {

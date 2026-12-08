@@ -399,7 +399,7 @@ export function CartTerminal({
           </div>
 
           <label className="mt-4 flex items-center gap-3">
-            <span className="w-24 shrink-0 text-sm text-slate-600">Discount $</span>
+            <span className="w-24 shrink-0 text-sm text-slate-600">Discount (Br)</span>
             <input
               type="number"
               inputMode="decimal"
