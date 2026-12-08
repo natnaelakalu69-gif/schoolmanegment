@@ -131,6 +131,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
           <p className="text-center text-xs">
             {isRefunded ? "*** REFUNDED ***" : "Thank you for shopping with us!"}
           </p>
+          <div className="h-4 print:h-6" aria-hidden />
         </article>
 
         <div className="no-print space-y-6">
