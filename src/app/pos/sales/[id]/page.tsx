@@ -53,7 +53,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
-        <article className="receipt mx-auto w-full max-w-[302px] rounded-2xl border border-slate-200 bg-white p-6 font-mono text-sm text-slate-800 shadow-sm">
+        <article className="receipt mx-auto w-full max-w-[220px] rounded-2xl border border-slate-200 bg-white p-6 font-mono text-sm text-slate-800 shadow-sm">
           <header className="text-center">
             <p className="text-lg font-bold tracking-wide">CAMPUS STORE</p>
             <p className="text-xs">Point of Sale Receipt</p>
