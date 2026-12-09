@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { type KeyboardEvent, type ReactNode, useMemo, useState, useTransition } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { checkoutSale } from "@/app/pos/actions";
 import { EmptyState, inputClass, labelClass } from "@/components/ui";
@@ -58,6 +58,10 @@ export function CartTerminal({
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<number | "all">("all");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
+  const [pastCarts, setPastCarts] = useState<CartItem[][]>([]);
+  const [futureCarts, setFutureCarts] = useState<CartItem[][]>([]);
   const [customerId, setCustomerId] = useState("");
   const [discountInput, setDiscountInput] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
@@ -80,6 +84,36 @@ export function CartTerminal({
     } catch {
       // ignore storage errors
     }
+  }
+
+  function applyCart(next: CartItem[]) {
+    setPastCarts((past) => [...past, cartRef.current]);
+    setFutureCarts([]);
+    setCart(next);
+  }
+
+  function undoCart() {
+    const current = cartRef.current;
+    setPastCarts((past) => {
+      if (past.length === 0) return past;
+      const previous = past[past.length - 1];
+      setFutureCarts((future) => [current, ...future]);
+      setCart(previous);
+      setError(null);
+      return past.slice(0, -1);
+    });
+  }
+
+  function redoCart() {
+    const current = cartRef.current;
+    setFutureCarts((future) => {
+      if (future.length === 0) return future;
+      const next = future[0];
+      setPastCarts((past) => [...past, current]);
+      setCart(next);
+      setError(null);
+      return future.slice(1);
+    });
   }
 
   const productById = useMemo(() => new Map<number, TerminalProduct>(products.map((p) => [p.id, p])), [products]);
@@ -122,7 +156,7 @@ export function CartTerminal({
       return;
     }
     setError(null);
-    setCart(
+    applyCart(
       current > 0
         ? cart.map((item) => (item.productId === product.id ? { ...item, quantity: item.quantity + 1 } : item))
         : [...cart, { productId: product.id, quantity: 1 }],
@@ -136,7 +170,7 @@ export function CartTerminal({
 
     const next = item.quantity + delta;
     if (next <= 0) {
-      setCart(cart.filter((entry) => entry.productId !== productId));
+      applyCart(cart.filter((entry) => entry.productId !== productId));
       return;
     }
     if (next > product.stock) {
@@ -144,15 +178,19 @@ export function CartTerminal({
       return;
     }
     setError(null);
-    setCart(cart.map((entry) => (entry.productId === productId ? { ...entry, quantity: next } : entry)));
+    applyCart(cart.map((entry) => (entry.productId === productId ? { ...entry, quantity: next } : entry)));
   }
 
   function removeLine(productId: number) {
-    setCart(cart.filter((entry) => entry.productId !== productId));
+    applyCart(cart.filter((entry) => entry.productId !== productId));
   }
 
   function clearSale() {
-    setCart([]);
+    if (cart.length > 0) {
+      applyCart([]);
+    } else {
+      setCart([]);
+    }
     setCustomerId("");
     setDiscountInput("");
     setTenderedInput("");
@@ -186,7 +224,7 @@ export function CartTerminal({
       setError("Clear or hold the current cart before recalling a held order.");
       return;
     }
-    setCart(order.items);
+    applyCart(order.items);
     setCustomerId(order.customerId);
     setDiscountInput(order.discountInput);
     setMethod(order.method);
@@ -214,6 +252,29 @@ export function CartTerminal({
     }
   }
 
+  useEffect(() => {
+    function onKeyDown(event: globalThis.KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      const typing = tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable;
+      if (typing) return;
+
+      const key = event.key.toLowerCase();
+      const mod = event.ctrlKey || event.metaKey;
+      if (!mod) return;
+      if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undoCart();
+      } else if (key === "y" || (key === "z" && event.shiftKey)) {
+        event.preventDefault();
+        redoCart();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [cart, pastCarts, futureCarts]);
+
   function checkout() {
     if (!canCheckout) return;
     setError(null);
@@ -226,7 +287,13 @@ export function CartTerminal({
         amountTenderedCents: tenderedCents,
       });
       if (result.ok && result.data) {
-        clearSale();
+        setCart([]);
+        setPastCarts([]);
+        setFutureCarts([]);
+        setCustomerId("");
+        setDiscountInput("");
+        setTenderedInput("");
+        setError(null);
         router.push(`/pos/sales/${result.data.saleId}?print=1&method=${encodeURIComponent(method)}`);
       } else {
         setError(result.message);
@@ -314,12 +381,32 @@ export function CartTerminal({
 
       <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Current sale</h2>
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-slate-500">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">Current sale</h2>
+              <p className="text-xs text-slate-500">
                 {itemCount} item{itemCount === 1 ? "" : "s"}
-              </span>
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={undoCart}
+                disabled={pastCarts.length === 0}
+                title="Undo (Ctrl+Z)"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-emerald-400 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ? Undo
+              </button>
+              <button
+                type="button"
+                onClick={redoCart}
+                disabled={futureCarts.length === 0}
+                title="Redo (Ctrl+Y)"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-emerald-400 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                ? Redo
+              </button>
               {cart.length > 0 && (
                 <button type="button" onClick={holdOrder} className="text-xs font-medium text-amber-700 hover:underline">
                   Hold order

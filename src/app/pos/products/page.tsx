@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { asc } from "drizzle-orm";
 import { db } from "@/db";
 import { productCategories, products } from "@/db/schema";
 import { ActionForm } from "@/components/action-form";
-import { Badge, Card, EmptyState, Field, PageHeader, buttonStyles, inputClass, tdClass, thClass } from "@/components/ui";
+import { Card, EmptyState, Field, PageHeader, buttonStyles, inputClass } from "@/components/ui";
 import { ProductFields } from "@/app/pos/_components/product-fields";
+import { ProductsCatalogue } from "@/app/pos/products/products-catalogue";
 import { createCategory, createProduct, deleteCategory } from "@/app/pos/actions";
-import { formatMoney } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +29,7 @@ export default async function ProductsPage() {
 
       <details className="group mb-6 rounded-2xl border border-emerald-200 bg-white shadow-sm open:shadow-md">
         <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm font-semibold text-emerald-700">
-          <span>➕ Add a product</span>
+          <span>+ Add a product</span>
           <span className="text-xs font-normal text-slate-400 group-open:hidden">Show form</span>
         </summary>
         <div className="border-t border-slate-100 p-5">
@@ -45,61 +44,31 @@ export default async function ProductsPage() {
           {productRows.length === 0 ? (
             <EmptyState>No products yet. Add your first product above.</EmptyState>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-100">
-                <thead>
-                  <tr>
-                    <th className={thClass}>Product</th>
-                    <th className={thClass}>Category</th>
-                    <th className={thClass}>Price</th>
-                    <th className={thClass}>Stock</th>
-                    <th className={thClass}>Status</th>
-                    <th className={thClass}></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {productRows.map((product) => {
-                    const low = product.stock <= product.lowStockThreshold;
-                    return (
-                      <tr key={product.id} className="hover:bg-slate-50">
-                        <td className={tdClass}>
-                          <Link href={`/pos/products/${product.id}`} className="flex items-center gap-3 hover:underline">
-                            <span className="text-xl" aria-hidden>
-                              {product.emoji}
-                            </span>
-                            <span>
-                              <span className="block font-medium text-slate-900">{product.name}</span>
-                              <span className="block font-mono text-xs text-slate-500">{product.sku}</span>
-                            </span>
-                          </Link>
-                        </td>
-                        <td className={tdClass}>{product.category?.name ?? "—"}</td>
-                        <td className={tdClass}>
-                          {formatMoney(product.priceCents)}
-                          {!product.taxable && <span className="ml-1 text-xs text-slate-400">no tax</span>}
-                        </td>
-                        <td className={tdClass}>
-                          <Badge tone={product.stock === 0 ? "red" : low ? "amber" : "green"}>{product.stock}</Badge>
-                        </td>
-                        <td className={tdClass}>
-                          <Badge tone={product.active ? "blue" : "neutral"}>{product.active ? "Active" : "Hidden"}</Badge>
-                        </td>
-                        <td className={`${tdClass} text-right`}>
-                          <Link href={`/pos/products/${product.id}`} className="font-medium text-emerald-700 hover:underline">
-                            Edit →
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <ProductsCatalogue
+              products={productRows.map((product) => ({
+                id: product.id,
+                sku: product.sku,
+                name: product.name,
+                emoji: product.emoji,
+                priceCents: product.priceCents,
+                stock: product.stock,
+                taxable: product.taxable,
+                active: product.active,
+                lowStockThreshold: product.lowStockThreshold,
+                category: product.category ? { name: product.category.name } : null,
+              }))}
+            />
           )}
         </Card>
 
         <Card title="Categories" description="Group products on the register">
-          <ActionForm action={createCategory} submitLabel="Add category" pendingLabel="Adding…" tone="emerald" className="flex flex-wrap items-end gap-2">
+          <ActionForm
+            action={createCategory}
+            submitLabel="Add category"
+            pendingLabel="Adding…"
+            tone="emerald"
+            className="flex flex-wrap items-end gap-2"
+          >
             <Field label="New category" className="flex-1">
               <input name="name" required placeholder="e.g. Toys" className={inputClass} />
             </Field>
