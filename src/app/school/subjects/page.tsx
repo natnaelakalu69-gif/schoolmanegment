@@ -4,6 +4,7 @@ import { subjects } from "@/db/schema";
 import { ActionForm } from "@/components/action-form";
 import { Card, EmptyState, Field, PageHeader, buttonStyles, inputClass, tdClass, thClass } from "@/components/ui";
 import { createSubject, deleteSubject } from "@/app/school/actions";
+import { TableSearch } from "@/components/table-search";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function SubjectsPage() {
         </Card>
 
         <Card title={`All subjects (${rows.length})`} className="xl:col-span-2">
+          <TableSearch placeholder="Search subjects by code or name…" />
           {rows.length === 0 ? (
             <EmptyState>No subjects yet.</EmptyState>
           ) : (

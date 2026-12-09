@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { Badge, Card, EmptyState, Field, PageHeader, inputClass, tdClass, thClass, buttonStyles } from "@/components/ui";
 import { createTeacher, deleteTeacher } from "@/app/school/actions";
 import { fullName, formatDate } from "@/lib/format";
+import { TableSearch } from "@/components/table-search";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ export default async function TeachersPage() {
       </details>
 
       <Card>
+        <TableSearch placeholder="Search teachers by name, code, subject, or class…" />
         {rows.length === 0 ? (
           <EmptyState>No teachers yet. Add your first teacher above.</EmptyState>
         ) : (

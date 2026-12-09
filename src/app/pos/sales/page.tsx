@@ -5,6 +5,7 @@ import { sales } from "@/db/schema";
 import { Badge, Card, EmptyState, LinkButton, PageHeader, tdClass, thClass } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { PAYMENT_METHODS } from "@/lib/pos-calc";
+import { TableSearch } from "@/components/table-search";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function SalesPage() {
       />
 
       <Card>
+        <TableSearch placeholder="Search sales by receipt, customer, payment, or status…" />
         {rows.length === 0 ? (
           <EmptyState>No sales yet. Make your first sale from the register.</EmptyState>
         ) : (

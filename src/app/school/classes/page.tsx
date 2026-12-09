@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { Badge, Card, EmptyState, Field, PageHeader, buttonStyles, inputClass, tdClass, thClass } from "@/components/ui";
 import { createClass, deleteClass } from "@/app/school/actions";
 import { currentAcademicYear, fullName } from "@/lib/format";
+import { TableSearch } from "@/components/table-search";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,7 @@ export default async function ClassesPage() {
       </details>
 
       <Card>
+        <TableSearch placeholder="Search classes by name, grade, year, room, or teacher…" />
         {classRows.length === 0 ? (
           <EmptyState>No classes yet. Create your first class above.</EmptyState>
         ) : (

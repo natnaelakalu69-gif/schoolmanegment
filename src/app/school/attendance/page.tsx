@@ -6,6 +6,7 @@ import { Badge, Card, EmptyState, PageHeader, buttonStyles, inputClass, labelCla
 import { saveAttendance } from "@/app/school/actions";
 import { formatDate, isISODate, todayISO } from "@/lib/format";
 import { ATTENDANCE_OPTIONS, type AttendanceStatus } from "@/lib/school-config";
+import { TableSearch } from "@/components/table-search";
 
 export const dynamic = "force-dynamic";
 
@@ -106,6 +107,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         title={`Students (${roster.length})`}
         description={existing.length > 0 ? "Attendance already recorded for this date — edit and save to update." : "Not yet recorded — defaults to Present."}
       >
+        <TableSearch placeholder="Search students by name or code…" />
         {roster.length === 0 ? (
           <EmptyState>No active students in this class.</EmptyState>
         ) : (

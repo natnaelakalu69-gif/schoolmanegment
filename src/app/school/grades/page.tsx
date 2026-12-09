@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { Badge, Card, EmptyState, Field, LinkButton, PageHeader, buttonStyles, inputClass, tdClass, thClass } from "@/components/ui";
 import { createAssessment, deleteAssessment } from "@/app/school/actions";
 import { formatDate, todayISO } from "@/lib/format";
+import { TableSearch } from "@/components/table-search";
 
 export const dynamic = "force-dynamic";
 
@@ -97,6 +98,7 @@ export default async function GradesPage({ searchParams }: { searchParams: Promi
       </details>
 
       <Card>
+        <TableSearch placeholder="Search assessments by title, class, subject, or term…" />
         {rows.length === 0 ? (
           <EmptyState>No assessments yet. Create one above, then enter scores.</EmptyState>
         ) : (

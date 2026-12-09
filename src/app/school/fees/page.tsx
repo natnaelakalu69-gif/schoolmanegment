@@ -7,6 +7,7 @@ import { Badge, Card, EmptyState, Field, PageHeader, StatCard, buttonStyles, inp
 import { createFeeInvoices, deleteInvoice } from "@/app/school/actions";
 import { formatDate, formatMoney, fullName, percentage, todayISO } from "@/lib/format";
 import { INVOICE_STATE_META, invoiceState } from "@/lib/school-config";
+import { TableSearch } from "@/components/table-search";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +89,7 @@ export default async function FeesPage() {
       </details>
 
       <Card title="Invoices" description="Most recent 300 invoices">
+        <TableSearch placeholder="Search invoices by title, student, class, or status…" />
         {invoices.length === 0 ? (
           <EmptyState>No invoices yet. Create one above.</EmptyState>
         ) : (

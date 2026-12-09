@@ -4,6 +4,7 @@ import { customers } from "@/db/schema";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Card, EmptyState, Field, PageHeader, buttonStyles, inputClass, tdClass, thClass } from "@/components/ui";
 import { createCustomer, deleteCustomer } from "@/app/pos/actions";
+import { TableSearch } from "@/components/table-search";
 import { formatMoney } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,7 @@ export default async function CustomersPage() {
       </details>
 
       <Card>
+        <TableSearch placeholder="Search customers by name, phone, or email…" />
         {rows.length === 0 ? (
           <EmptyState>No customers yet. Add one above or create them at checkout.</EmptyState>
         ) : (
