@@ -66,6 +66,8 @@ export function CartTerminal({
   const [discountInput, setDiscountInput] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [tenderedInput, setTenderedInput] = useState("");
+  const [receiptNumber, setReceiptNumber] = useState("");
+  const [fsNumber, setFsNumber] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [heldOrders, setHeldOrders] = useState<HeldOrder[]>(() => {
     if (typeof window === "undefined") return [];
@@ -194,6 +196,8 @@ export function CartTerminal({
     setCustomerId("");
     setDiscountInput("");
     setTenderedInput("");
+    setReceiptNumber("");
+    setFsNumber("");
     setError(null);
   }
 
@@ -285,6 +289,8 @@ export function CartTerminal({
         discountCents,
         paymentMethod: method,
         amountTenderedCents: tenderedCents,
+        receiptNumber: receiptNumber.trim() || undefined,
+        fsNumber: fsNumber.trim() || undefined,
       });
       if (result.ok && result.data) {
         setCart([]);
@@ -293,6 +299,8 @@ export function CartTerminal({
         setCustomerId("");
         setDiscountInput("");
         setTenderedInput("");
+        setReceiptNumber("");
+        setFsNumber("");
         setError(null);
         router.push(`/pos/sales/${result.data.saleId}?print=1&method=${encodeURIComponent(method)}`);
       } else {
@@ -496,6 +504,30 @@ export function CartTerminal({
               onChange={(event) => setDiscountInput(event.target.value)}
               placeholder="0.00"
               className={inputClass}
+            />
+          </label>
+
+          <label className="mt-3 flex items-center gap-3">
+            <span className="w-24 shrink-0 text-sm text-slate-600">Receipt No.</span>
+            <input
+              type="text"
+              value={receiptNumber}
+              onChange={(event) => setReceiptNumber(event.target.value)}
+              placeholder="Auto"
+              className={inputClass}
+              maxLength={40}
+            />
+          </label>
+
+          <label className="mt-3 flex items-center gap-3">
+            <span className="w-24 shrink-0 text-sm text-slate-600">FS No.</span>
+            <input
+              type="text"
+              value={fsNumber}
+              onChange={(event) => setFsNumber(event.target.value)}
+              placeholder="Auto (0000000001)"
+              className={inputClass}
+              maxLength={40}
             />
           </label>
 

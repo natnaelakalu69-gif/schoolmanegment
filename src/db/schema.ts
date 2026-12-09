@@ -187,6 +187,7 @@ export const customers = pgTable("customers", {
 export const sales = pgTable("sales", {
   id: serial("id").primaryKey(),
   receiptNumber: varchar("receipt_number", { length: 40 }).notNull().unique(),
+  fsNumber: varchar("fs_number", { length: 40 }).unique(),
   customerId: integer("customer_id").references(() => customers.id, { onDelete: "set null" }),
   subtotalCents: integer("subtotal_cents").notNull(),
   discountCents: integer("discount_cents").notNull().default(0),

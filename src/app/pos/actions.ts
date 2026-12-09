@@ -28,6 +28,13 @@ function generateReceiptNumber(): string {
   return `R${stamp}${random}`;
 }
 
+function normalizeFsNumber(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^\d+$/.test(trimmed)) return trimmed.padStart(10, "0").slice(-10);
+  return trimmed.slice(0, 40);
+}
+
 const STOCK_REASONS = ["restock", "adjustment", "waste"] as const;
 
 function readProduct(formData: FormData) {
@@ -203,6 +210,8 @@ export type CheckoutInput = {
   discountCents: number;
   paymentMethod: PaymentMethod;
   amountTenderedCents: number;
+  receiptNumber?: string;
+  fsNumber?: string;
 };
 
 export type CheckoutResult = { saleId: number; receiptNumber: string };
@@ -268,11 +277,23 @@ export async function checkoutSale(input: CheckoutInput): Promise<ActionResult<C
         if (tenderedCents < totals.totalCents) throw new AppError("Cash received is less than the total due.");
       }
 
-      const receiptNumber = generateReceiptNumber();
+      const receiptNumber = (input.receiptNumber ?? "").trim().slice(0, 40) || generateReceiptNumber();
+      const manualFs = normalizeFsNumber(input.fsNumber ?? "");
+      const [lastFsSale] = await tx
+        .select({ fsNumber: sales.fsNumber })
+        .from(sales)
+        .where(sql`${sales.fsNumber} ~ '^[0-9]{1,10}$'`)
+        .orderBy(sql`CAST(${sales.fsNumber} AS BIGINT) DESC`)
+        .limit(1);
+      const lastFs = Number.parseInt(lastFsSale?.fsNumber ?? "0", 10);
+      const nextFs = String(lastFs + 1).padStart(10, "0");
+      const fsNumber = manualFs || nextFs;
+
       const [sale] = await tx
         .insert(sales)
         .values({
           receiptNumber,
+          fsNumber,
           customerId,
           subtotalCents: totals.subtotalCents,
           discountCents: totals.discountCents,
@@ -333,6 +354,10 @@ export async function checkoutSale(input: CheckoutInput): Promise<ActionResult<C
     refresh();
     return { ok: true, message: "Sale completed.", data: result };
   } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.toLowerCase().includes("duplicate") || message.toLowerCase().includes("unique")) {
+      return errorResult<CheckoutResult>(new AppError("That receipt or FS number is already used. Choose a different one."));
+    }
     return errorResult<CheckoutResult>(error);
   }
 }

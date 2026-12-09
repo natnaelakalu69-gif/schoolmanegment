@@ -59,6 +59,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
             <p className="text-xs font-bold">Point of Sale Receipt</p>
             <p className="mt-2 text-xs font-bold">{formatDateTime(sale.createdAt)}</p>
             <p className="text-xs font-bold">Receipt #{sale.receiptNumber}</p>
+            {sale.fsNumber && <p className="text-xs font-bold">FS No: {sale.fsNumber}</p>}
             {sale.customer && <p className="text-xs font-bold">Customer: {sale.customer.name}</p>}
           </header>
 
@@ -156,6 +157,10 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
                     <span className="text-black">Walk-in</span>
                   )}
                 </dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-black">FS No</dt>
+                <dd className="mt-1 font-semibold text-slate-900">{sale.fsNumber ?? "—"}</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-wide text-black">Status</dt>

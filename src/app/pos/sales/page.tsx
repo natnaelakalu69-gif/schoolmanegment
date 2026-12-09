@@ -37,6 +37,7 @@ export default async function SalesPage() {
               <thead>
                 <tr>
                   <th className={thClass}>Receipt</th>
+                  <th className={thClass}>FS No</th>
                   <th className={thClass}>Date & time</th>
                   <th className={thClass}>Customer</th>
                   <th className={thClass}>Items</th>
@@ -53,6 +54,7 @@ export default async function SalesPage() {
                   return (
                     <tr key={sale.id} className="hover:bg-slate-50">
                       <td className={`${tdClass} font-mono text-xs`}>{sale.receiptNumber}</td>
+                      <td className={`${tdClass} font-mono text-xs`}>{sale.fsNumber ?? "—"}</td>
                       <td className={tdClass}>{formatDateTime(sale.createdAt)}</td>
                       <td className={tdClass}>{sale.customer?.name ?? <span className="text-slate-400">Walk-in</span>}</td>
                       <td className={tdClass}>{itemCount}</td>
